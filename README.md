@@ -7,23 +7,30 @@ A Home Assistant custom integration that retrieves active weather alerts from th
 - Creates one sensor per alert category reporting the highest active severity level (`none`, `advisory`, `watch`, or `warning`)
 - Supports lookup by NWS Zone ID, GPS coordinates, or a Home Assistant device tracker
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 Requires Home Assistant 2026.3 or later.
 
-### HACS (Recommended)
+### Home Assistant Marketplace (Recommended)
 
-1. Open **HACS → Integrations → ⋮ → Custom repositories** in Home Assistant
-2. Add the repository URL `https://github.com/austinmroczek/nws_alerts` and select **Integration** as the category
-3. Find and install **NWS Individual Alerts** through the search function
-4. Restart Home Assistant to complete the setup
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=austinmroczek&repository=nws_alerts&category=integration)
+
+Select the button above, or add the repository yourself:
+
+1. Go to **Settings → Marketplace** and select **Add from link** in the upper-right corner. If you have not connected GitHub yet, the Marketplace asks you to do so first
+2. Enter `https://github.com/austinmroczek/nws_alerts` and select **Add**
+3. Open **NWS Individual Alerts** and install it
+
+The Marketplace replaced HACS in Home Assistant 2026.11. On 2026.3 to 2026.10, add the same URL in **HACS → ⋮ → Custom repositories** with the category **Integration**, install it, and restart Home Assistant.
 
 ### Manual Installation
 
 1. Copy the `custom_components/nws_individual_alerts/` directory into your Home Assistant `config/custom_components/` folder
 2. Restart Home Assistant
 
-After restarting, configure the integration using the instructions in the following section.
+Then configure the integration using the instructions in the following section.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
@@ -190,7 +197,7 @@ The integration polls `api.weather.gov` at the configured interval. If an update
 ## Removal
 
 1. Go to **Settings → Devices & Services → NWS Individual Alerts** and select **Delete** from the entry's ⋮ menu
-2. Remove the integration in HACS, or delete `config/custom_components/nws_individual_alerts/`
+2. Uninstall it in the Marketplace (or HACS before Home Assistant 2026.11), or delete `config/custom_components/nws_individual_alerts/`
 3. Restart Home Assistant
 
 ## Upgrading to 2026.12.0

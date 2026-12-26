@@ -5,23 +5,14 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.config_entries import ConfigEntry
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.nws_individual_alerts.const import DOMAIN
 from tests.const import OPTIONS
 
-pytest_plugins = "pytest_homeassistant_custom_component"
-
 API_URL = "https://api.weather.gov"
 ZONE_URL = "https://api.weather.gov/alerts/active?zone=AZZ540,AZC013"
 POINT_URL = "https://api.weather.gov/alerts/active?point=33.45,-112.07"
-
-
-# This fixture enables loading custom integrations in all tests.
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):
-    """Enable custom integration tests."""
-    yield
 
 
 # Prevent HomeAssistant from attempting to create/dismiss persistent notifications.

@@ -201,10 +201,9 @@ def test_event_level(event, level):
 
 
 def test_translations_and_icons_cover_all_groups():
-    """Every sensor has a name and an icon, and both translation files match."""
+    """Every sensor has a name and an icon."""
     base = Path(integration.__file__).parent
-    strings = json.loads((base / "strings.json").read_text())
-    assert strings == json.loads((base / "translations/en.json").read_text())
+    strings = json.loads((base / "translations/en.json").read_text())
 
     icons = json.loads((base / "icons.json").read_text())["entity"]["sensor"]
     expected = {

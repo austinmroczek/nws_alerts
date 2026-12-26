@@ -1,5 +1,4 @@
-pytest
+# The bluetooth extra pins habluetooth, which the test fixtures patch
+pytest-homeassistant[bluetooth]
 pytest-cov
-pytest-homeassistant-custom-component
-habluetooth
 ruff
