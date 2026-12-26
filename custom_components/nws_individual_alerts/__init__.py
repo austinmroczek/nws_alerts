@@ -33,7 +33,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: NWSConfigEntry) -> bool:
     if not any(
         entry.data.get(key) for key in (CONF_ZONE_ID, CONF_GPS_LOC, CONF_TRACKER)
     ):
-        # Versions before 6.2 could erase the configuration when renaming an entry.
+        # Versions before 2026.12.0 could erase the configuration when renaming an entry.
         raise ConfigEntryError(
             translation_domain=DOMAIN, translation_key="missing_location"
         )

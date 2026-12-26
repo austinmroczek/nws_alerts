@@ -184,7 +184,7 @@ The integration polls `api.weather.gov` at the configured interval. If an update
 
 - **"does not recognize this location"** — check the zone codes, or that the coordinates are `latitude,longitude` within the US.
 - **"does not report GPS coordinates"** — the device tracker is missing, or is router- or Bluetooth-based. Choose one that reports a position.
-- **"This entry has no location"** — releases before 6.2 could erase the configuration when an entry was renamed. Select **Reconfigure** to set the location again.
+- **"This entry has no location"** — releases before 2026.12.0 could erase the configuration when an entry was renamed. Select **Reconfigure** to set the location again.
 - For other problems, [open an issue](https://github.com/austinmroczek/nws_alerts/issues) and attach the diagnostics file from the entry's ⋮ menu. Your location is removed from it.
 
 ## Removal
@@ -193,7 +193,7 @@ The integration polls `api.weather.gov` at the configured interval. If an update
 2. Remove the integration in HACS, or delete `config/custom_components/nws_individual_alerts/`
 3. Restart Home Assistant
 
-## Upgrading to 7.0
+## Upgrading to 2026.12.0
 
 - Existing entries are converted automatically and entity IDs do not change. Back up first: you cannot go back to an earlier release without a backup.
 - Sensors now become `unavailable` after 10 minutes without a successful update, instead of showing old alerts. Templates that read `trigger.from_state.attributes.Alerts` need a default, for example `trigger.from_state.attributes.get('Alerts', [])`.
