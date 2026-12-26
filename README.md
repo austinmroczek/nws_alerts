@@ -9,6 +9,8 @@ A Home Assistant custom integration that retrieves active weather alerts from th
 
 ## Installation
 
+Requires Home Assistant 2026.3 or later.
+
 ### HACS (Recommended)
 
 1. Open **HACS → Integrations → ⋮ → Custom repositories** in Home Assistant
@@ -36,6 +38,17 @@ Go to **Settings → Devices & Services**, click **+ Add Integration**, search f
 **Zone ID** — Enter one or more NWS zone or county codes (e.g. `OHC049` or `OHZ033,OHZ034`). Zones cover a broader geographic area than a single point, so this method may include alerts that don't affect your exact location. Useful if GPS isn't available or you intentionally want broader coverage.
 
 To find your zone code: go to [alerts.weather.gov](https://alerts.weather.gov/), click "Land areas with zones", scroll to your state, then click "public zones" or "county zones". Your code is listed above the location name. Separate multiple zones with commas.
+
+Each location can only be added once, and is checked with the NWS API before it is saved.
+
+### Settings
+
+| Setting         | Default     | Description                                            |
+| --------------- | ----------- | ------------------------------------------------------ |
+| Update Interval | 1 minute    | How often to poll the NWS API (1 to 1440 minutes)      |
+| Update Timeout  | 120 seconds | How long to wait for a reply (5 to 300 seconds)        |
+
+To change these later, open the integration and select **Configure**. To change the location or lookup method, select **Reconfigure** from the entry's ⋮ menu; your entities are kept. To change the name, rename the entry.
 
 After saving, the integration creates sensors under the name you entered as the Friendly Name during setup.
 
@@ -108,7 +121,7 @@ The categories and the NWS event types they cover:
 | **Cold**           | Cold Weather Advisory, Frost Advisory                                                                                                                                            | Freeze Watch                                                                        | Freeze Warning                                                                                                                                                                  |
 | **Weather**        | Hazardous Weather Outlook, Severe Weather Statement, Special Weather Statement                                                                                                   | —                                                                                  | —                                                                                                                                                                              |
 | **Earthquake**     | —                                                                                                                                                                               | —                                                                                  | Earthquake Warning                                                                                                                                                              |
-| **Other Hazards**  | 911 Telephone Outage, Blue Alert, Child Abduction Emergency, Civil Emergency Message, Evacuation Immediate, Local Area Emergency                                                 | —                                                                                  | Civil Danger Warning, Hazardous Materials Warning, Law Enforcement Warning, Nuclear Power Plant Warning, Radiological Hazard Warning, Shelter In Place Warning                  |
+| **Other Hazards**  | 911 Telephone Outage, Blue Alert, Child Abduction Emergency, Civil Emergency Message, Local Area Emergency                                                 | —                                                                                  | Civil Danger Warning, Evacuation Immediate, Hazardous Materials Warning, Law Enforcement Warning, Nuclear Power Plant Warning, Radiological Hazard Warning, Shelter In Place Warning                  |
 
 The following NWS alert types are intentionally ignored and will never appear in any sensor: `Administrative Message`, `Short Term Forecast`, `Test`.
 
@@ -116,17 +129,19 @@ The full list of NWS alert event types is available at: [https://api.weather.gov
 
 ## Automation Examples
 
+Sensors become `unavailable` during a long NWS outage. A `to: "warning"` trigger fires again when they recover with a warning still active; add `not_from: "unavailable"` if you don't want that, but then a warning issued during the outage is not announced either.
+
 Trigger a notification when a Tornado Warning is issued:
 
 ```yaml
 automation:
   - alias: "Notify on Tornado Warning"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id: sensor.home_tornado
         to: "warning"
-    action:
-      - service: notify.mobile_app
+    actions:
+      - action: notify.mobile_app
         data:
           title: "Tornado Warning"
           message: >
@@ -138,22 +153,51 @@ Trigger on any warning-level alert across all categories:
 ```yaml
 automation:
   - alias: "Notify on any Warning"
-    trigger:
-      - platform: state
+    triggers:
+      - trigger: state
         entity_id:
           - sensor.home_tornado
           - sensor.home_flood
           - sensor.home_winter_weather
           - sensor.home_thunderstorms
         to: "warning"
-    action:
-      - service: notify.mobile_app
+    actions:
+      - action: notify.mobile_app
         data:
           title: "Weather Warning"
           message: "{{ trigger.to_state.name }}: {{ state_attr(trigger.entity_id, 'active_alerts') | join(', ') }}"
 ```
 
 Replace `home` in the entity IDs with the slug form of your Friendly Name (lowercase, spaces replaced with underscores).
+
+## Data Updates and Outages
+
+The integration polls `api.weather.gov` at the configured interval. If an update fails, the last known alerts are kept for up to 10 minutes after the last successful update. After that the sensors become `unavailable`, so that `none` always means the NWS reported no alerts.
+
+## Known Limitations
+
+- The NWS only covers the United States, its territories and adjacent coastal waters.
+- Alerts are polled, so they can arrive up to one update interval late. Do not rely on this integration as your only source of life-safety warnings.
+- Full alert details (`Alerts` and `alerts` attributes) are not stored in the recorder history because of their size. States and `active_alerts` are.
+
+## Troubleshooting
+
+- **"does not recognize this location"** — check the zone codes, or that the coordinates are `latitude,longitude` within the US.
+- **"does not report GPS coordinates"** — the device tracker is missing, or is router- or Bluetooth-based. Choose one that reports a position.
+- **"This entry has no location"** — releases before 6.2 could erase the configuration when an entry was renamed. Select **Reconfigure** to set the location again.
+- For other problems, [open an issue](https://github.com/austinmroczek/nws_alerts/issues) and attach the diagnostics file from the entry's ⋮ menu. Your location is removed from it.
+
+## Removal
+
+1. Go to **Settings → Devices & Services → NWS Individual Alerts** and select **Delete** from the entry's ⋮ menu
+2. Remove the integration in HACS, or delete `config/custom_components/nws_individual_alerts/`
+3. Restart Home Assistant
+
+## Upgrading to 7.0
+
+- Existing entries are converted automatically and entity IDs do not change. Back up first: you cannot go back to an earlier release without a backup.
+- Sensors now become `unavailable` after 10 minutes without a successful update, instead of showing old alerts. Templates that read `trigger.from_state.attributes.Alerts` need a default, for example `trigger.from_state.attributes.get('Alerts', [])`.
+- `Evacuation Immediate` is now reported as `warning` instead of `advisory`.
 
 ## Testing
 

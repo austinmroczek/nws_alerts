@@ -1,0 +1,164 @@
+{
+  "entity": {
+    "sensor": {
+      "alert_count": {
+        "default": "mdi:alert"
+      },
+      "last_updated": {
+        "default": "mdi:update"
+      },
+      "flood": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "tsunami": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "tornado": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "hurricane": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "thunderstorms": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "wind": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "dust": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "fog": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "winter_weather": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "heat": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "wildfire": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "volcano": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "beach_hazards": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "marine": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "air_quality": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "cold": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "weather": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "earthquake": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      },
+      "other_hazards": {
+        "default": "mdi:check-circle-outline",
+        "state": {
+          "advisory": "mdi:information",
+          "watch": "mdi:eye",
+          "warning": "mdi:alert"
+        }
+      }
+    }
+  }
+}
