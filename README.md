@@ -217,3 +217,7 @@ You can use the given code(s) in your config to get the alerts for the selected 
 ## Credit
 
 Based on the original work by [@eracknaphobia](https://github.com/eracknaphobia/nws_custom_component) and [@finity69x2](https://github.com/finity69x2/nws_alerts).
+
+## License
+
+[MIT](LICENSE)
