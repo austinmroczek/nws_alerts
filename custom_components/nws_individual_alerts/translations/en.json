@@ -46,7 +46,7 @@
           "interval": "Update Interval (in minutes)",
           "timeout": "Update Timeout (in seconds)"
         },
-        "description": "You can find your Zone or County ID by going to {zones_url},\nscroll down to your state and click on the 'zone list' and/or 'county list' then look for the entry for your county.\nSeparate multiple zones with commas ie: PAC049,WVC031\n\nZones closest to you will be populated automatically.",
+        "description": "The zones for your Home Assistant location are filled in automatically when available.\n\nTo find the codes for another location, open {zones_url} with its latitude and longitude, and use the \"id\" values. Separate multiple zones with commas.",
         "data_description": {
           "zone_id": "Use the county or public zone codes, for example PAC049,WVC031."
         }

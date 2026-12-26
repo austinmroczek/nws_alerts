@@ -44,9 +44,9 @@ Go to **Settings → Devices & Services**, click **+ Add Integration**, search f
 
 **Zone ID** — Enter one or more NWS zone or county codes (e.g. `OHC049` or `OHZ033,OHZ034`). Zones cover a broader geographic area than a single point, so this method may include alerts that don't affect your exact location. Useful if GPS isn't available or you intentionally want broader coverage.
 
-To find your zone code: go to [alerts.weather.gov](https://alerts.weather.gov/), click "Land areas with zones", scroll to your state, then click "public zones" or "county zones". Your code is listed above the location name. Separate multiple zones with commas.
+The setup form suggests the zones for your Home Assistant location. For another location, open `https://api.weather.gov/zones?point=LAT,LON` with its latitude and longitude (for example [39.1031,-84.512](https://api.weather.gov/zones?point=39.1031,-84.512)) and use the `id` values, such as `OHC061`. Separate multiple zones with commas.
 
-Each location can only be added once, and is checked with the NWS API before it is saved.
+Each location can only be added once, and is checked with the NWS API before it is saved. After saving, the integration creates sensors under the name you entered as the Friendly Name.
 
 ### Settings
 
@@ -56,8 +56,6 @@ Each location can only be added once, and is checked with the NWS API before it 
 | Update Timeout  | 120 seconds | How long to wait for a reply (5 to 300 seconds)        |
 
 To change these later, open the integration and select **Configure**. To change the location or lookup method, select **Reconfigure** from the entry's ⋮ menu; your entities are kept. To change the name, rename the entry.
-
-After saving, the integration creates sensors under the name you entered as the Friendly Name during setup.
 
 ## Main Sensor
 
@@ -130,13 +128,17 @@ The categories and the NWS event types they cover:
 | **Earthquake**     | —                                                                                                                                                                               | —                                                                                  | Earthquake Warning                                                                                                                                                              |
 | **Other Hazards**  | 911 Telephone Outage, Blue Alert, Child Abduction Emergency, Civil Emergency Message, Local Area Emergency                                                 | —                                                                                  | Civil Danger Warning, Evacuation Immediate, Hazardous Materials Warning, Law Enforcement Warning, Nuclear Power Plant Warning, Radiological Hazard Warning, Shelter In Place Warning                  |
 
-The following NWS alert types are intentionally ignored and will never appear in any sensor: `Administrative Message`, `Short Term Forecast`, `Test`.
+`Administrative Message`, `Short Term Forecast` and `Test` do not belong to any category sensor. They are still included in the main sensor's count and `Alerts` attribute.
 
 The full list of NWS alert event types is available at: [https://api.weather.gov/alerts/types](https://api.weather.gov/alerts/types)
 
 ## Automation Examples
 
 Sensors become `unavailable` during a long NWS outage. A `to: "warning"` trigger fires again when they recover with a warning still active; add `not_from: "unavailable"` if you don't want that, but then a warning issued during the outage is not announced either.
+
+A category sensor only changes state when its highest level changes. If a second warning is issued in a category that is already at `warning`, a `to: "warning"` trigger does not fire again. To act on every alert, compare the `Alerts` attribute of the main sensor, as the sample package below does.
+
+In these examples, replace `home` with the slug form of your Friendly Name (lowercase, spaces replaced with underscores), and `notify.mobile_app_your_phone` with the notify action of your own device.
 
 Trigger a notification when a Tornado Warning is issued:
 
@@ -148,14 +150,14 @@ automation:
         entity_id: sensor.home_tornado
         to: "warning"
     actions:
-      - action: notify.mobile_app
+      - action: notify.mobile_app_your_phone
         data:
           title: "Tornado Warning"
           message: >
             {{ state_attr('sensor.home_tornado', 'active_alerts') | join(', ') }}
 ```
 
-Trigger on any warning-level alert across all categories:
+Trigger when any category reaches the warning level (the categories left out have no warnings):
 
 ```yaml
 automation:
@@ -163,19 +165,36 @@ automation:
     triggers:
       - trigger: state
         entity_id:
-          - sensor.home_tornado
           - sensor.home_flood
-          - sensor.home_winter_weather
+          - sensor.home_tsunami
+          - sensor.home_tornado
+          - sensor.home_hurricane
           - sensor.home_thunderstorms
+          - sensor.home_wind
+          - sensor.home_dust
+          - sensor.home_winter_weather
+          - sensor.home_heat
+          - sensor.home_wildfire
+          - sensor.home_volcano
+          - sensor.home_beach_hazards
+          - sensor.home_marine
+          - sensor.home_cold
+          - sensor.home_earthquake
+          - sensor.home_other_hazards
         to: "warning"
     actions:
-      - action: notify.mobile_app
+      - action: notify.mobile_app_your_phone
         data:
           title: "Weather Warning"
           message: "{{ trigger.to_state.name }}: {{ state_attr(trigger.entity_id, 'active_alerts') | join(', ') }}"
 ```
 
-Replace `home` in the entity IDs with the slug form of your Friendly Name (lowercase, spaces replaced with underscores).
+### Sample package and dashboard
+
+- [Sample package](packages/nws_alerts_package_integration_version_6_and_later.yaml) — mobile and persistent notifications for each new alert, and spoken announcements for tornado and severe thunderstorm warnings. Requires [packages](https://www.home-assistant.io/docs/configuration/packages/) and your own device and script names
+- [Sample dashboard view](lovelace/alerts_tab.yaml) — lists all active alerts with their full text
+
+Both assume the Friendly Name `NWS Alerts`; otherwise change the entity IDs.
 
 ## Data Updates and Outages
 
@@ -202,8 +221,10 @@ The integration polls `api.weather.gov` at the configured interval. If an update
 
 ## Upgrading to 2026.12.0
 
+- Home Assistant 2026.3 or later is now required.
 - Existing entries are converted automatically and entity IDs do not change. Back up first: you cannot go back to an earlier release without a backup.
 - Sensors now become `unavailable` after 10 minutes without a successful update, instead of showing old alerts. Templates that read `trigger.from_state.attributes.Alerts` need a default, for example `trigger.from_state.attributes.get('Alerts', [])`.
+- Full alert details (the `Alerts` and `alerts` attributes) are no longer stored in history. States and `active_alerts` still are.
 - `Evacuation Immediate` is now reported as `warning` instead of `advisory`.
 
 ## Testing

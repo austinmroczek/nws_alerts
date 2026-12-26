@@ -12,7 +12,7 @@ cards:
         card:
           type: markdown
           content: |
-            {% set num_alerts = states('sensor.nws_alerts_alert_count') | int  %}
+            {% set num_alerts = states('sensor.nws_alerts_alert_count') | int(0) %}
             {% for alert_num in range(num_alerts) %}
             ---
             # NWS Alert {{ alert_num + 1 }}

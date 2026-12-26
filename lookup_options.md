@@ -22,7 +22,7 @@ Zones cover a broader geographic area than a single point, so this method may re
 - GPS coordinates are not available or not appropriate
 - You intentionally want broader coverage (e.g. monitoring an entire county)
 
-To find your zone code: go to [alerts.weather.gov](https://alerts.weather.gov/), click "Land areas with zones", scroll to your state, then click "public zones" or "county zones". Separate multiple codes with commas.
+The setup form suggests the zones for your Home Assistant location. For another location, open `https://api.weather.gov/zones?point=LAT,LON` with its latitude and longitude (for example [39.1031,-84.512](https://api.weather.gov/zones?point=39.1031,-84.512)) and use the `id` values, such as `OHC061`. Separate multiple codes with commas.
 
 ## Sources
 

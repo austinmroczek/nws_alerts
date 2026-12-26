@@ -15,6 +15,6 @@ After installation, go to **Settings → Devices & Services → Add Integration*
 
 Choose a lookup method:
 
-- **Zone ID** — enter your NWS zone or county code (e.g. `OHC049`). Find yours at [alerts.weather.gov](https://alerts.weather.gov/) under your state's zone or county list. Separate multiple zones with commas.
+- **Zone ID** — enter your NWS zone or county code (e.g. `OHC049`). The setup form suggests the zones for your home. Separate multiple zones with commas.
 - **GPS Coordinates** — uses your Home Assistant home location.
 - **Device Tracker** — uses the GPS position of a tracked device for location-aware alerts.
