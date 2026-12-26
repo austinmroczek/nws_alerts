@@ -1,10 +1,10 @@
 rules:
-  # ── Bronze ──────────────────────────────────────────────────────────────────
+  # Bronze
   action-setup:
     status: exempt
     comment: This integration does not register any service actions.
   appropriate-polling: done
-  brands: todo
+  brands: done
   common-modules: done
   config-flow: done
   config-flow-test-coverage: done
@@ -12,25 +12,26 @@ rules:
   docs-actions:
     status: exempt
     comment: This integration does not provide any service actions.
+  docs-conditions:
+    status: exempt
+    comment: This integration does not provide any conditions.
   docs-high-level-description: done
   docs-installation-instructions: done
-  docs-removal-instructions: todo
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: This integration does not provide any triggers.
   entity-event-setup:
     status: exempt
     comment: Entities use CoordinatorEntity and do not subscribe to events directly.
   entity-unique-id: done
   has-entity-name: done
-  icon: done
-  log-when-unavailable: done
-  parallel-updates: done
-  reauthentication-flow:
-    status: exempt
-    comment: The NWS API requires no authentication.
-  test-before-configure: todo
+  runtime-data: done
+  test-before-configure: done
   test-before-setup: done
-  unique-config-entry: todo
+  unique-config-entry: done
 
-  # ── Silver ───────────────────────────────────────────────────────────────────
+  # Silver
   action-exceptions:
     status: exempt
     comment: This integration does not register any service actions.
@@ -40,44 +41,50 @@ rules:
   entity-unavailable: done
   integration-owner: done
   log-when-unavailable: done
-  reconfiguration-flow: todo
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: The NWS API requires no authentication.
+  test-coverage: done
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: Cloud service; there is nothing to discover.
+  discovery-update-info:
+    status: exempt
+    comment: Cloud service; there is nothing to discover.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices:
+    status: exempt
+    comment: Cloud service integration; no physical devices.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: todo
+  dynamic-devices:
+    status: exempt
+    comment: Each entry has a single, fixed service device.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: todo
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
   repair-issues:
     status: exempt
     comment: No user-actionable repair issues are applicable.
   stale-devices:
     status: exempt
-    comment: This is a service-type integration; it does not manage physical devices.
+    comment: Each entry has a single, fixed service device.
 
-  # ── Gold ─────────────────────────────────────────────────────────────────────
-  devices: done
-  diagnostics: todo
-  discovery: todo
-  discovery-update-info: todo
-  docs-data-update: todo
-  docs-examples: done
-  docs-known-limitations: todo
-  docs-supported-devices:
+  # Platinum
+  async-dependency:
     status: exempt
-    comment: Cloud service integration; no physical devices.
-  docs-supported-functions: done
-  docs-troubleshooting: todo
-  docs-unsupported-models:
-    status: exempt
-    comment: Cloud service integration; no physical devices.
-  dynamic-devices:
-    status: exempt
-    comment: Sensors are statically defined, not discovered per-device.
-  entity-category: done
-  entity-device-class: done
-  entity-disabled-by-default: todo
-  entity-translations: done
-  exception-translations: todo
-  icon-translations: todo
-  reconfiguration-flow: todo
-  repair-issues: todo
-  test-coverage: done
-
-  # ── Platinum ──────────────────────────────────────────────────────────────────
-  async-dependency: done
-  inject-websession: todo
+    comment: This integration has no dependencies.
+  inject-websession: done
   strict-typing: todo
