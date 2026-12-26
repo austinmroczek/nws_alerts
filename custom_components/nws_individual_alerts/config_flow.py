@@ -26,6 +26,7 @@ from homeassistant.helpers.selector import (
 
 from .api import NWSClient, NWSError, NWSInvalidLocationError
 from .const import (
+    API_ENDPOINT,
     CONF_GPS_LOC,
     CONF_INTERVAL,
     CONF_TIMEOUT,
@@ -46,7 +47,7 @@ from .coordinator import NWSConfigEntry, tracker_point
 # Keep the form responsive even when the API is not
 VALIDATION_TIMEOUT = 20
 
-ZONES_URL = "https://alerts.weather.gov/"
+ZONES_URL = f"{API_ENDPOINT}/zones?point=LAT,LON"
 
 
 def _number(minimum: int, maximum: int, unit: str) -> vol.All:
