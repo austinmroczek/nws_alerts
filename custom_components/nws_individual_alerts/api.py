@@ -27,6 +27,27 @@ class NWSInvalidLocationError(NWSError):
     """The NWS API rejected the requested zone or point."""
 
 
+class NWSServerError(NWSError):
+    """The NWS API had a problem on its end (HTTP 5xx)."""
+
+    def __init__(self, status: int) -> None:
+        """Initialize."""
+        super().__init__(f"The NWS API returned HTTP {status}")
+        self.status = status
+
+
+# Gateway errors are usually momentary, so they are retried before giving up.
+RETRY_STATUSES = frozenset(
+    {
+        HTTPStatus.BAD_GATEWAY,
+        HTTPStatus.SERVICE_UNAVAILABLE,
+        HTTPStatus.GATEWAY_TIMEOUT,
+    }
+)
+RETRY_ATTEMPTS = 2
+RETRY_DELAY = 2  # seconds
+
+
 class NWSClient:
     """Minimal client for the NWS API."""
 
@@ -56,8 +77,24 @@ class NWSClient:
             raise NWSError(f"Unexpected zone format: {err!r}") from err
 
     async def _async_get_features(self, path: str) -> list[dict[str, Any]]:
-        """Return the features of a GeoJSON endpoint."""
+        """Return the features of a GeoJSON endpoint, retrying gateway errors."""
         url = f"{API_ENDPOINT}{path}"
+        for _ in range(RETRY_ATTEMPTS):
+            try:
+                return await self._async_get_features_once(url)
+            except NWSServerError as err:
+                if err.status not in RETRY_STATUSES:
+                    raise
+                _LOGGER.debug(
+                    "NWS API returned HTTP %s, retrying in %s seconds",
+                    err.status,
+                    RETRY_DELAY,
+                )
+                await asyncio.sleep(RETRY_DELAY)
+        return await self._async_get_features_once(url)
+
+    async def _async_get_features_once(self, url: str) -> list[dict[str, Any]]:
+        """Fetch a GeoJSON endpoint once and return its features."""
         _LOGGER.debug("Fetching %s", url)
         try:
             async with (
@@ -66,6 +103,8 @@ class NWSClient:
             ):
                 if response.status == HTTPStatus.BAD_REQUEST:
                     raise NWSInvalidLocationError("The NWS API rejected the location")
+                if response.status >= HTTPStatus.INTERNAL_SERVER_ERROR:
+                    raise NWSServerError(response.status)
                 if response.status != HTTPStatus.OK:
                     raise NWSError(f"The NWS API returned HTTP {response.status}")
                 data = await response.json()

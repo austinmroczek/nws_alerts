@@ -269,6 +269,9 @@
     "tracker_no_coordinates": {
       "message": "Device tracker {tracker} does not report GPS coordinates."
     },
+    "server_error": {
+      "message": "The NWS servers are having a problem on their end (HTTP {status}). This is not an issue with your setup; alerts will update automatically once the NWS recovers."
+    },
     "update_failed": {
       "message": "Unable to fetch NWS alerts: {error}"
     }

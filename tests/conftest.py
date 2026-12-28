@@ -26,6 +26,13 @@ def skip_notifications_fixture():
         yield
 
 
+@pytest.fixture(autouse=True)
+def no_retry_delay():
+    """Retry failed API requests without waiting."""
+    with patch("custom_components.nws_individual_alerts.api.RETRY_DELAY", 0):
+        yield
+
+
 def load_fixture(filename):
     """Load a fixture file as a string."""
     path = os.path.join(os.path.dirname(__file__), "fixtures", filename)
