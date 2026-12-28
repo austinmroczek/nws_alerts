@@ -12,10 +12,16 @@ from homeassistant.const import ATTR_LATITUDE, ATTR_LONGITUDE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+try:
+    # Logged at info level instead of error; missing from older Home Assistant.
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:
+    UpdateFailedUnreachable = UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from .alert_types import KNOWN_ALERT_TYPES
-from .api import NWSClient, NWSError
+from .api import NWSClient, NWSError, NWSServerError
 from .const import (
     CONF_GPS_LOC,
     CONF_INTERVAL,
@@ -90,6 +96,12 @@ class AlertsDataUpdateCoordinator(DataUpdateCoordinator[NWSAlertsData]):
                 return self.data
             if isinstance(err, UpdateFailed):
                 raise
+            if isinstance(err, NWSServerError):
+                raise UpdateFailedUnreachable(
+                    translation_domain=DOMAIN,
+                    translation_key="server_error",
+                    translation_placeholders={"status": str(err.status)},
+                ) from err
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="update_failed",

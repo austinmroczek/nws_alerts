@@ -29,6 +29,27 @@ async def test_outage_keeps_then_drops_alerts(hass, mock_api, freezer):
     assert await refresh(text=load_fixture("api.json")) == "warning"
 
 
+@pytest.mark.parametrize(
+    ("status", "level", "message"),
+    [
+        (503, "INFO", "problem on their end (HTTP 503)"),
+        (404, "ERROR", "Unable to fetch NWS alerts"),
+    ],
+)
+async def test_outage_log_level(
+    hass, mock_api, freezer, caplog, status, level, message
+):
+    """NWS server problems are logged at info level, other failures as errors."""
+    entry = await setup_entry(hass, CONFIG_DATA)
+    mock_api.clear_requests()
+    mock_api.get(ZONE_URL, status=status)
+    freezer.tick(timedelta(minutes=11))
+    caplog.clear()
+    await entry.runtime_data.async_refresh()
+    [record] = [r for r in caplog.records if message in r.getMessage()]
+    assert record.levelname == level
+
+
 async def test_first_refresh_failure_is_retried(hass, mock_api_error):
     """Setup is retried when the API is down."""
     entry = await setup_entry(hass, CONFIG_DATA)

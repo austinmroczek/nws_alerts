@@ -3,11 +3,13 @@
 import pytest
 from aiohttp import ClientError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMockResponse
 
 from custom_components.nws_individual_alerts.api import (
     NWSClient,
     NWSError,
     NWSInvalidLocationError,
+    NWSServerError,
 )
 from tests.conftest import POINT_URL, ZONE_URL
 
@@ -43,7 +45,9 @@ async def test_no_alerts(client, mock_api_empty):
     ("reply", "error"),
     [
         ({"status": 400}, NWSInvalidLocationError),
-        ({"status": 503}, NWSError),
+        ({"status": 500}, NWSServerError),
+        ({"status": 503}, NWSServerError),
+        ({"status": 404}, NWSError),
         ({"exc": TimeoutError()}, NWSError),
         ({"exc": ClientError()}, NWSError),
         ({"text": "not json"}, NWSError),
@@ -58,3 +62,27 @@ async def test_errors(client, aioclient_mock, reply, error):
     with pytest.raises(error) as exc_info:
         await client.async_get_alerts(zone_id=ZONES)
     assert exc_info.type is error
+
+
+@pytest.mark.parametrize(("status", "calls"), [(500, 1), (502, 3), (503, 3), (504, 3)])
+async def test_gateway_errors_are_retried(client, aioclient_mock, status, calls):
+    """Gateway errors are retried before giving up; other server errors are not."""
+    aioclient_mock.get(ZONE_URL, status=status)
+    with pytest.raises(NWSServerError):
+        await client.async_get_alerts(zone_id=ZONES)
+    assert aioclient_mock.call_count == calls
+
+
+async def test_retry_recovers(client, aioclient_mock):
+    """A gateway error followed by a good reply returns the alerts."""
+    replies = iter([502, 200])
+
+    async def reply(method, url, data):
+        status = next(replies)
+        return AiohttpClientMockResponse(
+            method, url, status=status, text='{"features": []}'
+        )
+
+    aioclient_mock.get(ZONE_URL, side_effect=reply)
+    assert await client.async_get_alerts(zone_id=ZONES) == []
+    assert aioclient_mock.call_count == 2
